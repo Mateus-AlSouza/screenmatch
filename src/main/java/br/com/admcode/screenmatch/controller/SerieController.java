@@ -2,25 +2,40 @@ package br.com.admcode.screenmatch.controller;
 
 import br.com.admcode.screenmatch.dto.SerieDTO;
 import br.com.admcode.screenmatch.model.Serie;
-import br.com.admcode.screenmatch.repository.SerieRepository;
+import br.com.admcode.screenmatch.service.SerieService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+@RequestMapping("/series")
 @RestController
 public class SerieController {
 
     @Autowired
-    private SerieRepository repositorio;
+    private SerieService servico;
 
-    @GetMapping("/series")
+    @GetMapping()
     public List<SerieDTO> obterSeries(){
-        return repositorio.findAll().stream().map(s -> new SerieDTO(s.getId(),s.getTitulo(),s.getLancamento(),s.getTotalTemporadas(),s.getVotacao(),s.getGenero(),s.getDuracao(),s.getAtores(),s.getPoster(),s.getSinopse()))
-                .collect(Collectors.toList());
+        return servico.obterTodasAsSeries();
     }
 
+    @GetMapping("/top5")
+    public List<SerieDTO> obterTop5Series(){
+        return servico.findTop5ByOrderByVotacaoDesc();
+    }
 
+    @GetMapping("/lancamentos")
+    public List<SerieDTO> obterLancamentos(){
+        return servico.findTop5ByOrderByEpisodiosDataLancamentoDesc();
+    }
+
+    @GetMapping("/{id}")
+    public SerieDTO obterPorId(@PathVariable Long id){
+        return servico.findById(id);
+    }
 }
